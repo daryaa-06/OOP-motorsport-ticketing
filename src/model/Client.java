@@ -8,6 +8,10 @@ public class Client {
         this.nume=nume;
         this.student=student;
     }
+
+    public void setStudent(boolean student) {
+        this.student = student;
+    }
     public String getNume(){
         return nume;
     }
