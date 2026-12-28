@@ -1,5 +1,7 @@
 package model;
 
+//calculeaza pretul curent al unui loc, in functie de gradul de ocupare al
+// tribunei si de ziua aleasa
 public class CalculatorPret {
 
     public static double factorZi(String zi) throws ExceptieDateInvalide{
@@ -13,6 +15,7 @@ public class CalculatorPret {
             throw new ExceptieDateInvalide("Ziua "+zi+" nu face parte din programul cursei!");
     }
     public static double pretCurent(Tribuna t){
+        //pregurile pretului dinamic, in functie de gradul deocupare
         if(t.getGradOcupare()<=0.5)
             return t.getPretInitial();
         else if(t.getGradOcupare()>0.5 && t.getGradOcupare()<=0.8)
