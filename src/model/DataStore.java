@@ -36,7 +36,7 @@ public class DataStore {
     private ArrayList<Tribuna> creeazaTribune() {
         ArrayList<Tribuna> lista = new ArrayList<>();
         lista.add(new Tribuna("Start/Finish", 150, 5, 8, true, false, true));
-        lista.add(new Tribuna("Curva 1", 100, 5, 8, false, true, false));
+        lista.add(new Tribuna("Virajul1", 100, 5, 8, false, true, false));
         lista.add(new Tribuna("Generală", 60, 5, 8, false, false, false));
         ocupaAleator(lista.get(0), 34);
         ocupaAleator(lista.get(1), 18);
