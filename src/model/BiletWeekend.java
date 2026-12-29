@@ -6,12 +6,7 @@ public class BiletWeekend extends Bilet{
     }
     @Override
     public double pretBilet() throws  ExceptieDateInvalide{
-        // biletul pentru intreg weekend-ul va avea o reducere(20%) fata de 3 zile luate separat
-        double pretTotal=CalculatorPret.pretCurent(getTribuna(),"Vineri")+
-                CalculatorPret.pretCurent(getTribuna(),"Sambata")+
-                CalculatorPret.pretCurent(getTribuna(),"Duminica");
-
-        return pretTotal-0.2*pretTotal;
+        return CalculatorPret.pretWeekend(getTribuna());
     }
     @Override
     public String toString() {

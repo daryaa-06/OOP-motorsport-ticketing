@@ -25,4 +25,10 @@ public class CalculatorPret {
     public static double pretCurent(Tribuna t,String zi) throws ExceptieDateInvalide{
         return pretCurent(t)*factorZi(zi);
     }
+    public static double pretWeekend(Tribuna t) throws  ExceptieDateInvalide{
+        // biletul pentru intreg weekend-ul va avea o reducere(20%) fata de 3 zile luate separat
+        double pretTotal=pretCurent(t,"Vineri")+ pretCurent(t,"Sambata")+ pretCurent(t,"Duminica");
+
+        return pretTotal-0.2*pretTotal;
+    }
 }
