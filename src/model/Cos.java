@@ -50,4 +50,9 @@ public class Cos {
     public int numarBilete(){
         return getBilete().size();
     }
+
+    public void verifCos() throws ExceptieDateInvalide{
+        if(numarBilete()==0)
+            throw new ExceptieDateInvalide("Cosul de cumparaturi este gol! Adauga bilete pentru a putea plati.");
+    }
 }
