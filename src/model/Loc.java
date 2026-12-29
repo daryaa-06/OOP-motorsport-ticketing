@@ -22,10 +22,21 @@ public class Loc {
     public boolean isOcupat(){
         return ocupat;
     }
-    //A: returneaza eticheta locului(rand coloana), de ex A10
+
     @Override
-    public String toString(){
-        return "";
+    public String toString() {
+        return "" + rand + coloana;
     }
-    //A: scrie equals() si hashCode()-dupa rand si coloana
+
+    @Override
+    public boolean equals(Object obj) {
+        if (!(obj instanceof Loc)) return false;
+        Loc altLoc = (Loc) obj;
+        return rand == altLoc.rand && coloana == altLoc.coloana;
+    }
+
+    @Override
+    public int hashCode() {
+        return rand * 31 + coloana;
+    }
 }

@@ -27,10 +27,20 @@ public class Cursa {
     public LinkedHashMap<String,Tribuna> getTribune(){
         return tribune;
     }
-    // A: adauga tribuna in map, cu numele ei ca si cheie
-    public void adaugaTribuna(Tribuna t){
 
+    public void adaugaTribuna(Tribuna t) {
+        tribune.put(t.getNume(), t);
     }
-    //A: alt constructor(overloading). Primeste in plus si o lista de tribune.
-    //A: toString()
+
+    public Cursa(String nume, String tara, LocalDate data, ArrayList<Tribuna> lista) {
+        this(nume, tara, data);
+        for (Tribuna t : lista) {
+            adaugaTribuna(t);
+        }
+    }
+
+    @Override
+    public String toString() {
+        return nume;
+    }
 }

@@ -20,7 +20,12 @@ public class Tribuna {
         this.zonaStart=zonaStart;
         this.zonaDepasiri=zonaDepasiri;
         this.zonaAcoperita=zonaAcoperita;
-        // A: genereaza locurile(randuri A,B,C... si coloane 1->coloane)
+        for (int i = 0; i < randuri; i++) {
+            char rand = (char) ('A' + i);
+            for (int j = 1; j <= coloane; j++) {
+                locuri.add(new Loc(rand, j));
+            }
+        }
     }
     public String getNume(){
         return nume;
@@ -48,22 +53,43 @@ public class Tribuna {
         return locuri;
     }
 
-    //A: raportul dintre locuir ocupate si total locuri(numar in intervalul [0,1])
-    public double getGradOcupare(){
-        return 0;
+    public double getGradOcupare() {
+        int ocupate = 0;
+        for (Loc loc : locuri) {
+            if (loc.isOcupat()) ocupate++;
+        }
+        return locuri.isEmpty() ? 0 : (double) ocupate / locuri.size();
     }
 
-    // A: daca locul e deja ocupat, arunca exceptia ExceptieLocIndisponibil, altfel il marcheaza ca fiind ocupat
-    public void OcupaLoc(Loc loc) throws  ExceptieLocIndisponibil{
-
+    private Loc cautaLoc(Loc loc) {
+        int index = locuri.indexOf(loc);
+        if (index < 0) throw new IllegalArgumentException("Loc inexistent în tribuna " + nume);
+        return locuri.get(index);
     }
-    //A: marcheaza locul ca fiind liber
-    public void elibereazaLoc(Loc loc){
 
+    public void ocupaLoc(Loc loc) throws ExceptieLocIndisponibil {
+        Loc scaun = cautaLoc(loc);
+        if (scaun.isOcupat()) {
+            throw new ExceptieLocIndisponibil("Locul " + scaun + " din tribuna " + nume + " este deja ocupat.");
+        }
+        scaun.setOcupat(true);
     }
-    //A: returneaza doar locurile care sunt libere
-    public ArrayList<Loc> getLocuriLibere(){
-        return new ArrayList<>();
+
+    // Compatibilitate cu apelurile din scheletul inițial.
+    public void OcupaLoc(Loc loc) throws ExceptieLocIndisponibil {
+        ocupaLoc(loc);
+    }
+
+    public void elibereazaLoc(Loc loc) {
+        cautaLoc(loc).setOcupat(false);
+    }
+
+    public ArrayList<Loc> getLocuriLibere() {
+        ArrayList<Loc> libere = new ArrayList<>();
+        for (Loc loc : locuri) {
+            if (!loc.isOcupat()) libere.add(loc);
+        }
+        return libere;
     }
 
     @Override
