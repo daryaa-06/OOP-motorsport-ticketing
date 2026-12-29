@@ -18,4 +18,8 @@ public class BiletWeekend extends Bilet{
         return "Datele biletului pentru tot weekend-ul de cursa: " + "#" + getId() + " Cursa: " + getCursa() +
                 " Tribuna: " + getTribuna() + " Loc: " + getLoc();
     }
+    @Override
+    public String getTip(){
+        return "Weekend";
+    }
 }

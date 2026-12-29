@@ -22,5 +22,7 @@ public class BiletOZi extends Bilet{
         return "Datele biletului pentru o zi: " + "#" + getId() + " Cursa: " + getCursa() + " Tribuna: " + getTribuna() + " Loc: " + getLoc()
                 + "ziua: " + getZi();
     }
-
+    public String getTip(){
+        return this.zi;
+    }
 }

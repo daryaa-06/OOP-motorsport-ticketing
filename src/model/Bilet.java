@@ -35,6 +35,6 @@ public abstract class Bilet {
         this.tribuna=tribuna;
         this.loc=loc;
     }
-    abstract double pretBilet() throws  ExceptieDateInvalide;
-
+    public abstract double pretBilet() throws  ExceptieDateInvalide;
+    public abstract String getTip();
 }
