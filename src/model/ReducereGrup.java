@@ -18,6 +18,6 @@ public class ReducereGrup implements Reducere{
 
     @Override
     public String descriere(){
-        return "Reducere grup (minim" + MINIM_BILETE + "bilete): -10% ";
+        return "Reducere grup (minimum " + MINIM_BILETE + " bilete): -10% ";
     }
 }

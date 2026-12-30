@@ -20,7 +20,7 @@ public class BiletOZi extends Bilet{
     @Override
     public String toString() {
         return "Datele biletului pentru o zi: " + "#" + getId() + " Cursa: " + getCursa() + " Tribuna: " + getTribuna() + " Loc: " + getLoc()
-                + "ziua: " + getZi();
+                + " ziua: " + getZi();
     }
     public String getTip(){
         return this.zi;
