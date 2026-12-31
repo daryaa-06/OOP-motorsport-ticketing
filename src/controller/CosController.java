@@ -57,8 +57,8 @@ public class CosController {
             panelC.getReducereGrup().setText("");
 
         try{
-            panelC.getSubtotal().setText("Subtotal: "+cos.calculeazaSubtotal()+ "€");
-            panelC.getTotal().setText("Total: "+cos.calculeazaTotal(reduceri)+ "€");
+            panelC.getSubtotal().setText("Subtotal: "+String.format("%.2f",cos.calculeazaSubtotal())+ "€");
+            panelC.getTotal().setText("Total: "+String.format("%.2f",cos.calculeazaTotal(reduceri))+ "€");
         } catch(ExceptieDateInvalide e){
             JOptionPane.showMessageDialog(panelC, e.getMessage());
         }

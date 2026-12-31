@@ -12,24 +12,41 @@ public class CosPanel extends JPanel {
     private DefaultListModel<Bilet>listaModel=new DefaultListModel<>();
     private JList <Bilet> listaBilete=new JList<>(listaModel);
 
-    private JCheckBox student=new JCheckBox("Sunt student");
-    private JLabel reducereStudent=new JLabel("");
-    private JLabel reducereGrup=new JLabel("");
-    private JLabel subtotal=new JLabel("Subtotal: 0 €");
-    private JLabel total=new JLabel("Total: 0 €");
-    private JButton elimina=new JButton("Elimina");
-    private JButton plateste=new JButton("Plateste");
+    private final JCheckBox student=new JCheckBox("Sunt student");
+    private final JLabel reducereStudent=new JLabel("");
+    private final JLabel reducereGrup=new JLabel("");
+    private final JLabel subtotal=new JLabel("Subtotal: 0 €");
+    private final JLabel total=new JLabel("Total: 0 €");
+    private final JButton elimina=new JButton("Elimina");
+    private final JButton plateste=new JButton("Plateste");
 
 
     public CosPanel(){
         setLayout(new BorderLayout(10,10));
         setBorder(new EmptyBorder(15,15,15,15));
 
+        //tema
+        setBackground(Tema.FUNDAL);
+        listaBilete.setBackground(Tema.PANOU);
+        listaBilete.setForeground(Color.WHITE);
+        listaBilete.setSelectionBackground(Tema.ROSU);
+
         // lista de bilete
         listaBilete.setFont(new Font("Bahnschrift", Font.PLAIN,22));
         listaBilete.setFixedCellHeight(50);
         listaBilete.setBorder(new EmptyBorder(10,10,10,10));
         add(listaBilete,BorderLayout.CENTER);
+
+        //butoanele in stilul temei
+        Tema.buton(elimina,Tema.CAMP);
+        Tema.buton(plateste,Tema.ROSU);
+
+        student.setForeground(Color.WHITE);
+        student.setOpaque(false);
+        reducereStudent.setForeground(Color.WHITE);
+        reducereGrup.setForeground(Color.WHITE);
+        subtotal.setForeground(Color.WHITE);
+        total.setForeground(Color.WHITE);
 
         Font textFont=new Font("Bahnschrift",Font.PLAIN,20);
         student.setFont(textFont);
@@ -40,7 +57,7 @@ public class CosPanel extends JPanel {
         subtotal.setFont(textFont);
 
         // detaliile reducerilor
-        JPanel jos=new JPanel(new GridLayout(0,1,5,5));
+        JPanel jos=Tema.panou(new GridLayout(0,1,5,5));
         jos.add(student);
         jos.add(reducereStudent);
         jos.add(reducereGrup);
@@ -49,7 +66,7 @@ public class CosPanel extends JPanel {
         jos.add(total);
 
         // butoane de plata si eliminare bilet
-        JPanel butoane=new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel butoane=Tema.panou(new FlowLayout(FlowLayout.LEFT));
         butoane.add(elimina);
         butoane.add(plateste);
         jos.add(butoane);

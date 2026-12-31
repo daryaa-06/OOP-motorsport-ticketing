@@ -43,6 +43,6 @@ public class Comanda {
 
     @Override
     public String toString(){
-        return "Comanda ID: "+idComanda+", data: "+ getDataFormatata()+", numar de bilete: "+bilete.size()+", total: "+total;
+        return "Comanda ID: "+idComanda+", data: "+ getDataFormatata()+", numar de bilete: "+bilete.size()+", total: "+String.format("%.2f",total)+" €";
     }
 }
