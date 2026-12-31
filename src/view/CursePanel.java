@@ -160,6 +160,23 @@ public class CursePanel extends JPanel {
         return b;
     }
 
+    public void blocheazaLoc(JButton b, boolean ocupat){
+        JLabel numar = new JLabel(b.getText(),SwingConstants.CENTER);
+        numar.setFont(b.getFont());
+        if(ocupat){
+            b.setBackground(LegendaLocuri.OCUPAT);
+            numar.setForeground(Color.WHITE);
+        } else {
+            b.setBackground(LegendaLocuri.IN_COS);
+            numar.setForeground(Color.BLACK);
+        }
+        b.getAccessibleContext().setAccessibleName(b.getText());
+        b.setText("");
+        b.setLayout(new BorderLayout());
+        b.add(numar);
+        b.setEnabled(false);
+    }
+
     public void activeazaAdaugare(boolean activ){
         adauga.setEnabled(activ);
         if(activ) adauga.setBackground(Tema.ROSU);

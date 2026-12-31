@@ -18,7 +18,7 @@ public class Main {
         date.dateTest();
         Cos cos = new Cos();
 
-        CursePanel cursePanel = new CursePanel(new LegendaLocuri());
+        CursePanel cursePanel = new CursePanel(LegendaLocuri.creeazaLegenda());
         CosPanel cosPanel = new CosPanel();
         BileteleMelePanel biletePanel = new BileteleMelePanel();
         MainFrame fereastra = new MainFrame(cursePanel,cosPanel,biletePanel);

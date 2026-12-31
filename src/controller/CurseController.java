@@ -278,9 +278,7 @@ public class CurseController {
             b.setBackground(LegendaLocuri.LIBER);
             if(loc.isOcupat() || tribuna.inCos(loc,cos)){
                 selectie.remove(loc);
-                if(loc.isOcupat()) b.setBackground(LegendaLocuri.OCUPAT);
-                else b.setBackground(LegendaLocuri.IN_COS);
-                b.setEnabled(false);
+                panel.blocheazaLoc(b,loc.isOcupat());
             } else {
                 libere++;
                 if(selectie.contains(loc)) b.setBackground(LegendaLocuri.SELECTAT);
