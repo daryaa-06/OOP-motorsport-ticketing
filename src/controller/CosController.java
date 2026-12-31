@@ -27,8 +27,13 @@ public class CosController {
         });
 
         panelC.getElimina().addActionListener(e->{
-            cos.eliminaBilet(panelC.getListaBilete().getSelectedValue());
-                refresh();
+            Bilet b=panelC.getListaBilete().getSelectedValue();
+            if(b==null){
+                JOptionPane.showMessageDialog(panelC,"Selectează un bilet din coș.");
+                return;
+            }
+            cos.eliminaBilet(b);
+            refresh();
         });
 
         panelC.getPlateste().addActionListener(e->plateste());
@@ -47,9 +52,9 @@ public class CosController {
 
         // reducere >=4 bilete
         if(reduceri.get(1).seAplica(cos))
-            panelC.getReducereStudent().setText(reduceri.get(1).descriere());
+            panelC.getReducereGrup().setText(reduceri.get(1).descriere());
         else
-            panelC.getReducereStudent().setText("");
+            panelC.getReducereGrup().setText("");
 
         try{
             panelC.getSubtotal().setText("Subtotal: "+cos.calculeazaSubtotal()+ "€");
