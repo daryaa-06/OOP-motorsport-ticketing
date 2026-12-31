@@ -14,7 +14,7 @@ public class Tribuna {
 
     public Tribuna(String nume,double pretInitial,int randuri,int coloane,boolean zonaStart, boolean zonaDepasiri,boolean zonaAcoperita) {
         this.nume=nume;
-        this. pretInitial= pretInitial;
+        this.pretInitial= pretInitial;
         this.randuri=randuri;
         this.coloane=coloane;
         this.zonaStart=zonaStart;
@@ -58,7 +58,8 @@ public class Tribuna {
         for (Loc loc : locuri) {
             if (loc.isOcupat()) ocupate++;
         }
-        return locuri.isEmpty() ? 0 : (double) ocupate / locuri.size();
+        if(locuri.isEmpty()) return 0;
+        return (double) ocupate / locuri.size();
     }
 
     private Loc cautaLoc(Loc loc) {
@@ -75,11 +76,6 @@ public class Tribuna {
         scaun.setOcupat(true);
     }
 
-    // Compatibilitate cu apelurile din scheletul inițial.
-    public void OcupaLoc(Loc loc) throws ExceptieLocIndisponibil {
-        ocupaLoc(loc);
-    }
-
     public void elibereazaLoc(Loc loc) {
         cautaLoc(loc).setOcupat(false);
     }
@@ -90,6 +86,13 @@ public class Tribuna {
             if (!loc.isOcupat()) libere.add(loc);
         }
         return libere;
+    }
+
+    public boolean inCos(Loc loc, Cos cos){
+        for(Bilet b : cos.getBilete()){
+            if(b.getTribuna()==this && b.getLoc().equals(loc)) return true;
+        }
+        return false;
     }
 
     @Override

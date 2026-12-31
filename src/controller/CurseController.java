@@ -1,299 +1,339 @@
 package controller;
 
 import model.*;
-import view.CursePanel;
-import view.Tema;
-import view.RecomandareDialog;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
-
+import view.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+
 public class CurseController {
     private DataStore date;
     private CursePanel panel;
-    private Tribuna anterioara;
+    private Cos cos;
+    private Cursa cursa;
+    private Tribuna tribuna;
     private HashSet<Loc> selectie = new HashSet<>();
-    private Color liber, ocupat, selectat;
-    private boolean actualizare;
-    private double maxim = Double.POSITIVE_INFINITY;
-    private String tip() {
-        return panel.getWeekend().isSelected() ? "Weekend" : Tarife.ZILE[panel.getZile().getSelectedIndex()];
-    }
+    private boolean incarcLista;
+    private double buget = 0;
+    private ArrayList<Cursa> interval;
+    private CosController cosController;
 
-    private double pret(Tribuna t) {
-        return Tarife.pret(t, tip());
-    }
-
-    public ArrayList<Bilet> bileteSelectate() {
-        ArrayList<Bilet> lista = new ArrayList<>();
-        Tribuna t = (Tribuna) panel.getTribuna().getSelectedItem();
-        if (t == null) return lista;
-        for (Loc loc : t.getLocuri()) {
-            if (!selectie.contains(loc)) continue;
-            Client client = date.getClientActual();
-            if (panel.getWeekend().isSelected())
-                lista.add(new BiletWeekend(cursaSelectata(), t, loc, client));
-            else
-                lista.add(new BiletOZi(cursaSelectata(), t, loc, client, tip()));
-        }
-        return lista;
-    }
-
-    public void reimprospateaza() {
-        if (anterioara != null) {
-            selectie.retainAll(anterioara.getLocuriLibere());
-        }
-        afiseazaCurse();
-    }
-
-    public void recomanda() {
-
-        Tribuna initiala = (Tribuna) panel.getTribuna().getSelectedItem();
-        if (initiala == null) return;
-        if (!aplicaBuget() || cursaSelectata() == null) {
-            JOptionPane.showMessageDialog(panel, panel.getMesaj().getText());
-            return;
-        }
-        int limita = 1;
-        for (Tribuna t : cursaSelectata().getTribune().values()) {
-            if (t.getColoane() > limita) limita = t.getColoane();
-        }
-        RecomandareDialog dialog = new RecomandareDialog(panel, cursaSelectata().getNume(),
-                initiala.getNume(), limita, selectie.size());
-        dialog.laSchimbare(e -> arataOferta(dialog, initiala));
-        dialog.getConfirma().addActionListener(e -> confirmaOferta(dialog, initiala));
-        arataOferta(dialog, initiala);
-        dialog.setVisible(true);
-    }
-
-    private boolean respectaPreferinta(Tribuna t, String criteriu) {
-        if (criteriu.equals("Vedere la start")) return t.isZonaStart();
-        if (criteriu.equals("Depășiri")) return t.isZonaDepasiri();
-        if (criteriu.equals("Tribună acoperită")) return t.isZonaAcoperita();
-        return true;
-    }
-
-    private Tribuna recomandare(RecomandareDialog dialog, Tribuna initiala) {
-        Tribuna alegere = null;
-        for (Tribuna t : cursaSelectata().getTribune().values()) {
-            if (dialog.isDoarAici() && t != initiala) continue;
-            if (!respectaPreferinta(t, dialog.getCriteriu())) continue;
-            if (pret(t) > maxim) continue;
-            if (RecomandareLocuri.cauta(t, dialog.getNumar()).isEmpty()) continue;
-            if (alegere == null || pret(t) < pret(alegere)) alegere = t;
-        }
-        return alegere;
-    }
-
-    private void arataOferta(RecomandareDialog dialog, Tribuna initiala) {
-        Tribuna t = recomandare(dialog, initiala);
-        int n = dialog.getNumar();
-        if (t == null) {
-            String cerere = n == 1 ? "un loc liber" : n + " locuri libere alăturate";
-            dialog.afiseaza("<html>Nu am găsit " + cerere + " pentru aceste criterii.<br>"
-                    + "Schimbă preferința, numărul de bilete sau bugetul.</html>", false);
-            return;
-        }
-        String nume = "";
-        for (Loc loc : RecomandareLocuri.cauta(t, n)) {
-            if (!nume.isEmpty()) nume += ", ";
-            nume += loc;
-        }
-        String mesaj = "Rămâi în tribuna " + t + ".";
-        if (t != initiala) mesaj = "Vei schimba tribuna din " + initiala + " în " + t + ".";
-        dialog.afiseaza(String.format("<html><b style='font-size:15pt'>%s · %s</b><br>"
-                + "%d × %.2f € &nbsp; · &nbsp; <b>Total %.2f €</b><br><br>"
-                + "<b style='color:#ffd065'>%s</b><br>Fiecare tribună are propria hartă și locuri separate."
-                + "<br>Confirmarea înlocuiește selecția de pe hartă.</html>",
-                t.getNume(), nume, n, pret(t), n * pret(t), mesaj), true);
-    }
-
-    private void confirmaOferta(RecomandareDialog dialog, Tribuna initiala) {
-        Tribuna t = recomandare(dialog, initiala);
-        if (t == null) {
-            arataOferta(dialog, initiala);
-            return;
-        }
-        selecteazaTribuna(t);
-        selectie.clear();
-        selectie.addAll(RecomandareLocuri.cauta(t, dialog.getNumar()));
-        redeseneaza();
-        String traseu = t.getNume();
-        if (initiala != t) traseu = initiala + " → " + t;
-        String numar = selectie.size() == 1 ? "1 loc selectat" : selectie.size() + " locuri selectate";
-        panel.getMesaj().setText("Recomandare • " + traseu + "   ·   " + numar);
-        dialog.dispose();
-    }
-
-    private boolean eligibila(Tribuna t) {
-        return pret(t) <= maxim && !t.getLocuriLibere().isEmpty();
-    }
-
-    private boolean aplicaBuget() {
-        String text = panel.getBuget().getText().trim().replace(',', '.');
-        if (!text.isEmpty() && !text.matches("[0-9]{1,8}([.][0-9]{1,2})?")) {
-            panel.getMesaj().setText("Introdu o sumă pozitivă, de exemplu 100,50.");
-            return false;
-        }
-        maxim = text.isEmpty() ? Double.POSITIVE_INFINITY : Double.parseDouble(text);
-        afiseazaCurse();
-        return true;
-    }
-
-    public CurseController(DataStore date, CursePanel panel, Color liber, Color ocupat, Color selectat) {
+    public CurseController(DataStore date, CursePanel panel, Cos cos, CosController cosController){
+        this.cosController = cosController;
         this.date = date;
         this.panel = panel;
-        this.liber = liber;
-        this.ocupat = ocupat;
-        this.selectat = selectat;
-        panel.getRecomanda().addActionListener(e -> recomanda());
+        this.cos = cos;
+        incarcaTari();
+        leagaButoane();
+        afiseazaCurse();
+    }
+
+    private void incarcaTari(){
         panel.getTara().addItem("Toate");
         ArrayList<String> tari = new ArrayList<>();
-        for (Cursa c : date.getCurse()) {
-            if (!tari.contains(c.getTara())) {
+        for(Cursa c : date.getCurse()){
+            if(!tari.contains(c.getTara())){
                 tari.add(c.getTara());
                 panel.getTara().addItem(c.getTara());
             }
         }
+    }
+
+    private void leagaButoane(){
         panel.getTara().addActionListener(e -> afiseazaCurse());
         panel.getSortare().addActionListener(e -> {
             date.sorteazaCurse();
             afiseazaCurse();
         });
+        panel.getAplica().addActionListener(e -> aplicaFiltre());
+        panel.getBuget().addActionListener(e -> aplicaFiltre());
+        panel.getInterval().addActionListener(e -> aplicaFiltre());
+        panel.getReset().addActionListener(e -> reseteazaFiltre());
         panel.getTabel().getSelectionModel().addListSelectionListener(e -> {
-            if (!actualizare && !e.getValueIsAdjusting()) afiseazaTribune();
+            if(!incarcLista && !e.getValueIsAdjusting()) afiseazaTribune();
         });
         panel.getTribuna().addActionListener(e -> {
-            if (!actualizare) redeseneaza();
+            if(!incarcLista) schimbaTribuna();
         });
         panel.getWeekend().addItemListener(e -> {
             panel.getZile().setEnabled(!panel.getWeekend().isSelected());
-            afiseazaCurse();
+            actualizeazaPret();
         });
-        panel.getZile().addActionListener(e -> afiseazaCurse());
-        panel.getAplica().addActionListener(e -> aplicaBuget());
-        panel.getBuget().addActionListener(e -> aplicaBuget());
-        panel.getReset().addActionListener(e -> {
-            panel.getBuget().setText("");
-            maxim = Double.POSITIVE_INFINITY;
-            panel.getTara().setSelectedIndex(0);
-        });
-        afiseazaCurse();
+        panel.getZile().addActionListener(e -> actualizeazaPret());
+        panel.getAdauga().addActionListener(e -> adaugaInCos());
+        panel.getRecomanda().addActionListener(e -> recomanda());
     }
 
-    private Cursa cursaSelectata() {
-        int rand = panel.getTabel().getSelectedRow();
-        return rand < 0 ? null : (Cursa) panel.getTabel().getValueAt(rand, 0);
+    private void reseteazaFiltre(){
+        panel.getBuget().setText("");
+        panel.getStart().setText("");
+        panel.getSfarsit().setText("");
+        interval = null;
+        buget = 0;
+        panel.getTara().setSelectedIndex(0);
     }
 
-    private void afiseazaCurse() {
-        Cursa veche = cursaSelectata();
-        actualizare = true;
-        String tara = (String) panel.getTara().getSelectedItem();
-        ArrayList<Cursa> lista = date.getCurse();
-        if (!"Toate".equals(tara)) lista = date.cautaCurse(tara);
-        ArrayList<Cursa> curse = new ArrayList<>();
-        for (Cursa c : lista) {
-            for (Tribuna t : c.getTribune().values()) {
-                if (eligibila(t)) {
-                    curse.add(c);
-                    break;
-                }
-            }
+    private String tip(){
+        if(panel.getWeekend().isSelected()) return "Weekend";
+        if(panel.getZile().getSelectedIndex()==0) return "Vineri";
+        if(panel.getZile().getSelectedIndex()==1) return "Sambata";
+        return "Duminica";
+    }
+
+    private double pret(Tribuna t){
+        try {
+            if(tip().equals("Weekend")) return CalculatorPret.pretWeekend(t);
+            return CalculatorPret.pretCurent(t,tip());
+        } catch(ExceptieDateInvalide e){
+            JOptionPane.showMessageDialog(panel,e.getMessage());
+            return 0;
         }
-        DefaultTableModel tabel = (DefaultTableModel) panel.getTabel().getModel();
-        tabel.setRowCount(0);
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.forLanguageTag("ro"));
-        for (Cursa c : curse) tabel.addRow(new Object[]{c, c.getTara(), c.getData().format(format)});
-        int index = Math.max(0, curse.indexOf(veche));
-        if (!curse.isEmpty()) panel.getTabel().setRowSelectionInterval(index, index);
-        panel.getMesaj().setText(curse.isEmpty() ? "Nicio tribună disponibilă. Încearcă alt buget sau altă zi."
-                : curse.size() + " curse disponibile" + (Double.isFinite(maxim) ? String.format("   •   Maxim %.2f € / bilet", maxim) : ""));
-        actualizare = false;
+    }
+
+    private double citesteBuget() throws ExceptieDateInvalide {
+        String text = panel.getBuget().getText().trim().replace(',','.');
+        if(text.isEmpty()) return 0;
+        try {
+            double suma = Double.parseDouble(text);
+            if(suma<=0 || !Double.isFinite(suma))
+                throw new ExceptieDateInvalide("Prețul trebuie să fie pozitiv.");
+            return suma;
+        } catch(NumberFormatException e){
+            throw new ExceptieDateInvalide("Introdu o sumă în euro, de exemplu 100,50.");
+        }
+    }
+
+    private void aplicaFiltre(){
+        String deLa = panel.getStart().getText().trim();
+        String panaLa = panel.getSfarsit().getText().trim();
+        try {
+            double suma = citesteBuget();
+            ArrayList<Cursa> rezultat = null;
+            if(!deLa.isEmpty() || !panaLa.isEmpty()){
+                if(deLa.isEmpty() || panaLa.isEmpty())
+                    throw new ExceptieDateInvalide("Completează ambele date.");
+                LocalDate prima = LocalDate.parse(deLa);
+                LocalDate ultima = LocalDate.parse(panaLa);
+                rezultat = date.filtreazaCurse(prima,ultima);
+            }
+            interval = rezultat;
+            buget = suma;
+            afiseazaCurse();
+        } catch(DateTimeParseException e){
+            JOptionPane.showMessageDialog(panel,"Verifică datele. Exemplu: 2027-04-25.");
+        } catch(ExceptieDateInvalide e){
+            JOptionPane.showMessageDialog(panel,e.getMessage());
+        }
+    }
+
+    private boolean disponibila(Tribuna t){
+        if(buget>0 && pret(t)>buget) return false;
+        for(Loc loc : t.getLocuriLibere()){
+            if(!t.inCos(loc,cos)) return true;
+        }
+        return false;
+    }
+
+    private boolean areLocuri(Cursa c){
+        for(Tribuna t : c.getTribune().values()){
+            if(disponibila(t)) return true;
+        }
+        return false;
+    }
+
+    private void afiseazaCurse(){
+        ArrayList<Cursa> lista = date.getCurse();
+        if(panel.getTara().getSelectedIndex()>0)
+            lista = date.filtreazaCurse((String) panel.getTara().getSelectedItem());
+
+        // La golirea tabelului se schimbă și selecția.
+        incarcLista = true;
+        panel.getRanduri().setRowCount(0);
+        int rand = 0;
+        for(Cursa c : lista){
+            if(interval!=null && !interval.contains(c)) continue;
+            if(buget>0 && !areLocuri(c)) continue;
+            if(c==cursa) rand = panel.getRanduri().getRowCount();
+            panel.getRanduri().addRow(new Object[]{c,c.getTara(),c.getData()});
+        }
+        if(panel.getRanduri().getRowCount()>0)
+            panel.getTabel().setRowSelectionInterval(rand,rand);
+        incarcLista = false;
         afiseazaTribune();
     }
 
-    private void afiseazaTribune() {
-        actualizare = true;
+    private void afiseazaTribune(){
+        incarcLista = true;
         panel.getTribuna().removeAllItems();
-        Cursa c = cursaSelectata();
-        panel.getTitlu().setText(c == null ? "Alege o cursă" : c.getNume());
-        if (c != null) {
-            for (Tribuna t : c.getTribune().values()) {
-                if (eligibila(t)) {
+        int rand = panel.getTabel().getSelectedRow();
+        cursa = null;
+        if(rand>=0){
+            cursa = (Cursa) panel.getRanduri().getValueAt(rand,0);
+            for(Tribuna t : cursa.getTribune().values()){
+                if(buget==0 || disponibila(t)){
                     panel.getTribuna().addItem(t);
-                    if (t == anterioara) panel.getTribuna().setSelectedItem(t);
+                    if(t==tribuna) selecteazaTribuna(t);
                 }
             }
         }
-        actualizare = false;
-        redeseneaza();
+        incarcLista = false;
+        schimbaTribuna();
     }
 
-    public void selecteazaTribuna(Tribuna t) {
+    private void schimbaTribuna(){
+        Tribuna aleasa = (Tribuna) panel.getTribuna().getSelectedItem();
+        if(aleasa!=tribuna) selectie.clear();
+        tribuna = aleasa;
+        afiseazaLocuri();
+    }
+
+    private void recomanda(){
+        if(cursa==null) return;
+        try {
+            double suma = citesteBuget();
+            if(suma!=buget){
+                buget = suma;
+                reimprospateaza();
+                if(cursa==null){
+                    JOptionPane.showMessageDialog(panel,"Nu sunt locuri disponibile în acest buget.");
+                    return;
+                }
+            }
+            Preferinte optiuni = new Preferinte();
+            String perioada = "Weekend";
+            if(!panel.getWeekend().isSelected()) perioada = panel.getZile().getSelectedItem().toString();
+            if(!optiuni.deschide(panel,cursa.getNume(),perioada,buget)) return;
+
+            // Locurile din coș nu sunt încă marcate ca ocupate.
+            Cursa oferta = new Cursa(cursa.getNume(),cursa.getTara(),cursa.getData());
+            for(Tribuna candidata : cursa.getTribune().values()){
+                if(!disponibila(candidata)) continue;
+                oferta.adaugaTribuna(candidata);
+                if(buget==0 && pret(candidata)>suma)
+                    suma = pret(candidata);
+            }
+            if(oferta.getTribune().isEmpty()){
+                JOptionPane.showMessageDialog(panel,"Nu mai sunt locuri disponibile.");
+                return;
+            }
+            Tribuna t = RecomandareTribuna.recomanda(oferta,suma,tip(),
+                    optiuni.isStart(),optiuni.isDepasiri(),optiuni.isAcoperita());
+            if(t==null){
+                JOptionPane.showMessageDialog(panel,"Nu sunt locuri disponibile în acest buget.");
+                return;
+            }
+            int libere = 0;
+            for(Loc loc : t.getLocuriLibere()){
+                if(!t.inCos(loc,cos)) libere++;
+            }
+            String mesaj = String.format("%s • %s%nTribuna %s • %.2f € pe bilet%nLocuri libere: %d%nVezi harta acestei tribune?",
+                    cursa,perioada,t,pret(t),libere);
+            int raspuns = JOptionPane.showConfirmDialog(panel,mesaj,"Recomandare",JOptionPane.YES_NO_OPTION);
+            if(raspuns==JOptionPane.YES_OPTION && t!=tribuna) selecteazaTribuna(t);
+        } catch(ExceptieDateInvalide e){
+            JOptionPane.showMessageDialog(panel,e.getMessage());
+        }
+    }
+
+    public void selecteazaTribuna(Tribuna t){
         panel.getTribuna().setSelectedItem(t);
     }
 
-    private void redeseneaza() {
+    public void reimprospateaza(){
+        afiseazaCurse();
+    }
 
+    private void actualizeazaPret(){
+        if(buget>0) reimprospateaza();
+        else afiseazaLocuri();
+    }
+
+    private void afiseazaLocuri(){
         JPanel harta = panel.getHarta();
         harta.removeAll();
-        Tribuna t = (Tribuna) panel.getTribuna().getSelectedItem();
-        if (anterioara != t) selectie.clear();
-        if (panel.getMesaj().getText().startsWith("Recomandare")) panel.getMesaj().setText(" ");
-        if (t != null) panel.getTitlu().setText("<html>" + cursaSelectata().getNume()
-                + " &nbsp; / &nbsp; <font color='#FFD065'>" + t.getNume() + "</font></html>");
-        anterioara = t;
-        panel.getRecomanda().setEnabled(t != null);
-        panel.getAdauga().setEnabled(false);
+        panel.getRecomanda().setEnabled(tribuna!=null);
+
+        panel.getTitlu().setText("Nu sunt locuri disponibile pentru filtrele alese.");
         panel.getDetalii().setText("");
-        panel.getTotal().setText("");
-        if (t != null) {
-            harta.setLayout(new GridLayout(t.getRanduri(), t.getColoane(), 5, 5));
-            for (Loc loc : t.getLocuri()) {
-                JButton buton = Tema.buton(loc.toString());
-                actualizeazaLoc(buton, t, loc);
-                buton.addActionListener(e -> {
-                    if (panel.getMesaj().getText().startsWith("Recomandare")) panel.getMesaj().setText(" ");
-                    if (selectie.contains(loc)) selectie.remove(loc);
-                    else selectie.add(loc);
-                    actualizeazaLoc(buton, t, loc);
-                    detalii(t);
-                });
-                harta.add(buton);
-            }
-            detalii(t);
+        if(tribuna!=null){
+            panel.getTitlu().setText(cursa + "  /  " + tribuna);
+            deseneazaHarta();
         }
+        total();
         harta.revalidate();
         harta.repaint();
     }
 
-    private void actualizeazaLoc(JButton buton, Tribuna t, Loc loc) {
-        String stare = "Liber";
-        buton.setEnabled(!loc.isOcupat());
-        buton.setForeground(Color.BLACK);
-        buton.setBackground(liber);
-        if (loc.isOcupat()) {
-            stare = "Ocupat";
-            buton.setForeground(new Color(0xFFC1C6));
-            buton.setBackground(ocupat);
-        } else if (selectie.contains(loc)) {
-            stare = "Selectat";
-            buton.setBackground(selectat);
+    private void deseneazaHarta(){
+        JPanel harta = panel.getHarta();
+        harta.setLayout(new GridLayout(tribuna.getRanduri(),tribuna.getColoane(),4,4));
+        double pretBilet = pret(tribuna);
+        int libere = 0;
+        for(Loc loc : tribuna.getLocuri()){
+            JButton b = panel.butonLoc(loc.toString());
+            b.setBackground(LegendaLocuri.LIBER);
+            if(loc.isOcupat() || tribuna.inCos(loc,cos)){
+                selectie.remove(loc);
+                if(loc.isOcupat()) b.setBackground(LegendaLocuri.OCUPAT);
+                else b.setBackground(LegendaLocuri.IN_COS);
+                b.setEnabled(false);
+            } else {
+                libere++;
+                if(selectie.contains(loc)) b.setBackground(LegendaLocuri.SELECTAT);
+            }
+            b.setToolTipText(tribuna + " " + loc + " • " + String.format("%.2f €",pretBilet));
+            b.addActionListener(e -> alegeLoc(loc,b));
+            harta.add(b);
         }
-        buton.setToolTipText(String.format("%s · %s • %s • %.2f €", t, loc, stare, pret(t)));
+        panel.getDetalii().setText(String.format("Ocupare %.0f%%     %d locuri libere     %.2f € / bilet",
+                tribuna.getGradOcupare()*100,libere,pretBilet));
     }
 
-    private void detalii(Tribuna t) {
-        panel.getAdauga().setEnabled(!selectie.isEmpty());
-        panel.getDetalii().setText(String.format("Ocupare %.0f%%   •   %d locuri libere   •   %.2f € / bilet",
-                t.getGradOcupare() * 100, t.getLocuriLibere().size(), pret(t)));
-        panel.getTotal().setText(String.format("Total estimat   %.2f €    ·    Selectate %d",
-                selectie.size() * pret(t), selectie.size()));
+    private void alegeLoc(Loc loc,JButton b){
+        if(selectie.contains(loc)){
+            selectie.remove(loc);
+            b.setBackground(LegendaLocuri.LIBER);
+        } else {
+            selectie.add(loc);
+            b.setBackground(LegendaLocuri.SELECTAT);
+        }
+        total();
+    }
+
+    private void total(){
+        panel.activeazaAdaugare(!selectie.isEmpty());
+        panel.getTotal().setText("");
+        if(tribuna!=null)
+            panel.getTotal().setText(String.format("Locuri selectate: %d     Total: %.2f €",
+                    selectie.size(),selectie.size()*pret(tribuna)));
+    }
+
+    public void adaugaInCos(){
+        if(tribuna==null) return;
+        try {
+            ArrayList<Bilet> bilete = new ArrayList<>();
+            for(Loc loc : tribuna.getLocuri()){
+                if(!selectie.contains(loc)) continue;
+                if(loc.isOcupat() || tribuna.inCos(loc,cos))
+                    throw new ExceptieLocIndisponibil("Loc indisponibil: " + loc);
+
+                Bilet b;
+                if(panel.getWeekend().isSelected())
+                    b = new BiletWeekend(cursa,tribuna,loc,date.getClientActual());
+                else
+                    b = new BiletOZi(cursa,tribuna,loc,date.getClientActual(),tip());
+                bilete.add(b);
+            }
+            cos.adaugaBilet(bilete);
+        } catch(ExceptieLocIndisponibil e){
+            JOptionPane.showMessageDialog(panel,e.getMessage());
+        }
+        selectie.clear();
+        reimprospateaza();
+        cosController.refresh();
     }
 }
