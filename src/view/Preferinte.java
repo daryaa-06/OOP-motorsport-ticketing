@@ -20,7 +20,7 @@ public class Preferinte {
         p.add(depasiri);
         p.add(acoperita);
         if(buget==0) p.add(Tema.eticheta("Buget nelimitat"));
-        else p.add(Tema.eticheta(String.format("Maxim %.2f € pe bilet",buget)));
+        else p.add(Tema.eticheta("Maxim " + Math.round(buget*100)/100.0 + " € pe bilet"));
         p.add(Tema.eticheta("Fără preferințe sau la egalitate alegem prețul cel mai mic."));
         int raspuns = JOptionPane.showConfirmDialog(parinte,p,"Recomandare de tribună",JOptionPane.OK_CANCEL_OPTION);
         return raspuns==JOptionPane.OK_OPTION;

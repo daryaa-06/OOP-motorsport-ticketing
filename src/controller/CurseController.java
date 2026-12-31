@@ -230,8 +230,8 @@ public class CurseController {
             for(Loc loc : t.getLocuriLibere()){
                 if(!t.inCos(loc,cos)) libere++;
             }
-            String mesaj = String.format("%s • %s%nTribuna %s • %.2f € pe bilet%nLocuri libere: %d%nVezi harta acestei tribune?",
-                    cursa,perioada,t,pret(t),libere);
+            String mesaj = cursa + " • " + perioada + "\nTribuna " + t + " • " + Math.round(pret(t)*100)/100.0
+                    + " € pe bilet\nLocuri libere: " + libere + "\nVezi harta acestei tribune?";
             int raspuns = JOptionPane.showConfirmDialog(panel,mesaj,"Recomandare",JOptionPane.YES_NO_OPTION);
             if(raspuns==JOptionPane.YES_OPTION && t!=tribuna) selecteazaTribuna(t);
         } catch(ExceptieDateInvalide e){
@@ -285,12 +285,12 @@ public class CurseController {
                 libere++;
                 if(selectie.contains(loc)) b.setBackground(LegendaLocuri.SELECTAT);
             }
-            b.setToolTipText(tribuna + " " + loc + " • " + String.format("%.2f €",pretBilet));
+            b.setToolTipText(tribuna + " " + loc + " • " + Math.round(pretBilet*100)/100.0 + " €");
             b.addActionListener(e -> alegeLoc(loc,b));
             harta.add(b);
         }
-        panel.getDetalii().setText(String.format("Ocupare %.0f%%     %d locuri libere     %.2f € / bilet",
-                tribuna.getGradOcupare()*100,libere,pretBilet));
+        panel.getDetalii().setText("Ocupare " + Math.round(tribuna.getGradOcupare()*100) + "%     "
+                + libere + " locuri libere     " + Math.round(pretBilet*100)/100.0 + " € / bilet");
     }
 
     private void alegeLoc(Loc loc,JButton b){
@@ -308,8 +308,8 @@ public class CurseController {
         panel.activeazaAdaugare(!selectie.isEmpty());
         panel.getTotal().setText("");
         if(tribuna!=null)
-            panel.getTotal().setText(String.format("Locuri selectate: %d     Total: %.2f €",
-                    selectie.size(),selectie.size()*pret(tribuna)));
+            panel.getTotal().setText("Locuri selectate: " + selectie.size() + "     Total: "
+                    + Math.round(selectie.size()*pret(tribuna)*100)/100.0 + " €");
     }
 
     public void adaugaInCos(){

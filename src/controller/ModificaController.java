@@ -83,7 +83,7 @@ public class ModificaController {
                 suma = CalculatorPret.pretWeekend(tribuna());
             else
                 suma = CalculatorPret.pretCurent(tribuna(),tip());
-            dialog.getPret().setText(String.format("%.2f €",suma));
+            dialog.getPret().setText(Math.round(suma*100)/100.0 + " €");
             dialog.getConfirma().setEnabled(true);
         } catch(ExceptieDateInvalide e){
             dialog.getPret().setText(e.getMessage());
