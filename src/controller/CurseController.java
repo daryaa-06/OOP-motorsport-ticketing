@@ -150,7 +150,7 @@ public class CurseController {
         if(panel.getTara().getSelectedIndex()>0)
             lista = date.filtreazaCurse((String) panel.getTara().getSelectedItem());
 
-        // La golirea tabelului se schimbă și selecția.
+        //se schimba selectia cand se goleste tabelul
         incarcLista = true;
         panel.getRanduri().setRowCount(0);
         int rand = 0;
@@ -208,7 +208,7 @@ public class CurseController {
             if(!panel.getWeekend().isSelected()) perioada = panel.getZile().getSelectedItem().toString();
             if(!optiuni.deschide(panel,cursa.getNume(),perioada,buget)) return;
 
-            // Locurile din coș nu sunt încă marcate ca ocupate.
+            //locurile din cos nu sunt inca ocupate
             Cursa oferta = new Cursa(cursa.getNume(),cursa.getTara(),cursa.getData());
             for(Tribuna candidata : cursa.getTribune().values()){
                 if(!disponibila(candidata)) continue;

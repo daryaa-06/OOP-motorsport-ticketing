@@ -12,7 +12,7 @@ public class RecomandareTribuna {
         return crt;
     }
     private static double pretTribuna(Tribuna t, String tip) throws ExceptieDateInvalide {
-        if (tip.equals("Weekend"))
+        if(tip.equals("Weekend"))
             return CalculatorPret.pretWeekend(t);
         else return CalculatorPret.pretCurent(t, tip);
 
@@ -32,7 +32,7 @@ public class RecomandareTribuna {
                     int criteriiTribuna = criteriiIndeplinite(t, vreaStart, vreaDepasiri, vreaAcoperita);
                     int criteriiBest = criteriiIndeplinite(best, vreaStart, vreaDepasiri, vreaAcoperita);
                     //recomadare dupa nr de criterii sau, in cazuri de criterii egale, dupa pretul mai mic al tribunei
-                    if (criteriiTribuna > criteriiBest ||
+                    if(criteriiTribuna > criteriiBest ||
                             (criteriiTribuna == criteriiBest && pretTribuna(t,tip)<pretTribuna(best,tip)))
                         best=t;
                 }

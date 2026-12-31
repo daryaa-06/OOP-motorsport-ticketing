@@ -91,8 +91,8 @@ public class ModificaController {
     }
 
     public static void modifica(Bilet b, Tribuna t, Loc l, String tip) throws ExceptieLocIndisponibil {
-        if (t != b.getTribuna() || !l.equals(b.getLoc())) {
-            // Rezervăm locul nou înainte să-l eliberăm pe cel vechi.
+        if(t != b.getTribuna() || !l.equals(b.getLoc())) {
+            //ocup locul nou inainte sa il eliberez pe cel vechi
             t.ocupaLoc(l);
             b.getTribuna().elibereazaLoc(b.getLoc());
         }

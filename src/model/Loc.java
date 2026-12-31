@@ -30,7 +30,7 @@ public class Loc {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof Loc)) return false;
+        if(!(obj instanceof Loc)) return false;
         Loc altLoc = (Loc) obj;
         return rand == altLoc.rand && coloana == altLoc.coloana;
     }

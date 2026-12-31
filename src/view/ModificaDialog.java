@@ -19,7 +19,7 @@ public class ModificaDialog extends JDialog {
         p.add(tribune);
         p.add(Tema.eticheta("Loc"));
         p.add(locuri);
-        if (oZi) {
+        if(oZi) {
             p.add(Tema.eticheta("Zi"));
             p.add(zile);
         }

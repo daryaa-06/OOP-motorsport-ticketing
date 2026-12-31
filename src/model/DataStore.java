@@ -24,7 +24,7 @@ public class DataStore {
     }
 
     public void dateTest() {
-        if (!curse.isEmpty()) return;
+        if(!curse.isEmpty()) return;
         curse.add(new Cursa("Grand Prix of Spain", "Spania", LocalDate.of(2027, 4, 25), creeazaTribune(34,18,4)));
         curse.add(new Cursa("Grand Prix of Italy", "Italia", LocalDate.of(2027, 5, 30), creeazaTribune(28,32,12)));
         curse.add(new Cursa("Dutch TT", "Olanda", LocalDate.of(2027, 6, 27), creeazaTribune(20,24,8)));
@@ -45,7 +45,7 @@ public class DataStore {
     }
 
     private void ocupaAleator(Tribuna tribuna, int numar) {
-        // Amestecăm copia pentru a păstra ordinea locurilor pe hartă.
+        //copie ca sa nu se schimbe ordinea locurilor pe harta
         ArrayList<Loc> libere = tribuna.getLocuriLibere();
         Collections.shuffle(libere);
         for (int i = 0; i < numar; i++) {
@@ -56,18 +56,18 @@ public class DataStore {
     public ArrayList<Cursa> filtreazaCurse(String tara) {
         ArrayList<Cursa> rezultat = new ArrayList<>();
         for (Cursa c : curse) {
-            if (c.getTara().equalsIgnoreCase(tara)) rezultat.add(c);
+            if(c.getTara().equalsIgnoreCase(tara)) rezultat.add(c);
         }
         return rezultat;
     }
 
     public ArrayList<Cursa> filtreazaCurse(LocalDate start, LocalDate sfarsit) throws ExceptieDateInvalide {
-        if (start == null || sfarsit == null || start.isAfter(sfarsit)) {
+        if(start == null || sfarsit == null || start.isAfter(sfarsit)) {
             throw new ExceptieDateInvalide("Introdu un interval valid, cu data de început înainte sau egală cu cea de final.");
         }
         ArrayList<Cursa> rezultat = new ArrayList<>();
         for (Cursa c : curse) {
-            if (!c.getData().isBefore(start) && !c.getData().isAfter(sfarsit)) rezultat.add(c);
+            if(!c.getData().isBefore(start) && !c.getData().isAfter(sfarsit)) rezultat.add(c);
         }
         return rezultat;
     }

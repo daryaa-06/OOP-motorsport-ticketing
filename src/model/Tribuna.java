@@ -56,7 +56,7 @@ public class Tribuna {
     public double getGradOcupare() {
         int ocupate = 0;
         for (Loc loc : locuri) {
-            if (loc.isOcupat()) ocupate++;
+            if(loc.isOcupat()) ocupate++;
         }
         if(locuri.isEmpty()) return 0;
         return (double) ocupate / locuri.size();
@@ -64,13 +64,13 @@ public class Tribuna {
 
     private Loc cautaLoc(Loc loc) {
         int index = locuri.indexOf(loc);
-        if (index < 0) throw new IllegalArgumentException("Loc inexistent în tribuna " + nume);
+        if(index < 0) throw new IllegalArgumentException("Loc inexistent în tribuna " + nume);
         return locuri.get(index);
     }
 
     public void ocupaLoc(Loc loc) throws ExceptieLocIndisponibil {
         Loc scaun = cautaLoc(loc);
-        if (scaun.isOcupat()) {
+        if(scaun.isOcupat()) {
             throw new ExceptieLocIndisponibil("Locul " + scaun + " din tribuna " + nume + " este deja ocupat.");
         }
         scaun.setOcupat(true);
@@ -83,7 +83,7 @@ public class Tribuna {
     public ArrayList<Loc> getLocuriLibere() {
         ArrayList<Loc> libere = new ArrayList<>();
         for (Loc loc : locuri) {
-            if (!loc.isOcupat()) libere.add(loc);
+            if(!loc.isOcupat()) libere.add(loc);
         }
         return libere;
     }
